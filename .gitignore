@@ -19,3 +19,6 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# private tooling, secrets and archives (separate private repo)
+/private/

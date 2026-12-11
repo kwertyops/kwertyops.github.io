@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Base from '../../layouts/Base.astro';
+import PostItem from '../../components/PostItem.astro';
+import Pagination from '../../components/Pagination.astro';
+import { sections, getEntries, type Entry, type Section } from '../../site';
+
+export const getStaticPaths = (async ({ paginate }) => {
+	const keys = Object.keys(sections) as Section[];
+	const pages = await Promise.all(
+		keys.map(async (section) =>
+			paginate(await getEntries(section), { params: { section }, props: { section }, pageSize: 10 }),
+		),
+	);
+	return pages.flat();
+}) satisfies GetStaticPaths;
+
+interface Props {
+	page: Page<Entry>;
+	section: Section;
+}
+
+const { page, section } = Astro.props;
+const { title, description, list } = sections[section];
+---
+
+{list === 'full' ? (
+	<Base title={title} description={description}>
+		<section class="cody-bg">
+			<h1 class="title">{title}</h1>
+			<ul class="flex flex-col gap-4">
+				{page.data.map((entry) => <PostItem entry={entry} variant="full" />)}
+			</ul>
+			<Pagination page={page} base={`/${section}`} />
+		</section>
+		<div slot="sidebar"></div>
+	</Base>
+) : (
+	<Base title={title} description={description}>
+		<h2 class="title">{title}</h2>
+		<ul role="list" class="space-y-2 sm:space-y-4">
+			{page.data.map((entry) => <PostItem entry={entry} variant="preview" />)}
+		</ul>
+		<Pagination page={page} base={`/${section}`} />
+	</Base>
+)}

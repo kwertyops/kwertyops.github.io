@@ -1,0 +1,70 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Embed from '../../components/Embed.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import { sections, getEntries, displayTitle, formatDate, site, type Entry, type Section } from '../../site';
+
+export const getStaticPaths = (async () => {
+	const keys = Object.keys(sections) as Section[];
+	const all = await Promise.all(keys.map(getEntries));
+	return all.flat().map((entry) => ({
+		params: { section: entry.collection, slug: entry.id },
+		props: { entry },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	entry: Entry;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const title = displayTitle(entry);
+const { pubDate, sourceUrl } = entry.data;
+const project = entry.collection === 'projects' ? entry.data : undefined;
+const embed = 'embed' in entry.data ? entry.data.embed : undefined;
+const description = project?.description ?? '';
+---
+
+<Base title={title} description={description || title} articleDate={pubDate}>
+	<article class="cody-bg post-page max-w-4xl min-w-0">
+		<header class="space-y-2">
+			<h1 class="title post-title my-0">{title}</h1>
+			<time class="block font-semibold text-sm" datetime={pubDate.toISOString()}>{formatDate(pubDate, true)}</time>
+			{entry.data.draft && <span class="ml-2 px-1 bg-red-200 text-red-600 text-sm font-semibold">draft</span>}
+		</header>
+		<hr class="my-4" />
+
+		{project && (
+			<ul class="space-y-2 mb-6">
+				{sourceUrl && (
+					<li class="project-meta"><small>LINK</small><a href={sourceUrl} target="_blank" class="cody-link source-url">{sourceUrl}</a></li>
+				)}
+				{project.authors && (
+					<li class="project-meta"><small>AUTHORS</small><i>{project.authors}</i></li>
+				)}
+				{project.description && (
+					<li class="project-meta"><small>VENUE</small><span>{project.description}</span></li>
+				)}
+			</ul>
+		)}
+
+		<div class="post-body">
+			{!project && sourceUrl && <p><a class="source-url" href={sourceUrl}>[{sourceUrl}]</a></p>}
+			{embed && <Embed embed={embed} title={title} sourceUrl={sourceUrl} />}
+			<Content />
+		</div>
+	</article>
+
+	<aside slot="sidebar" class="hidden sm:block">
+		<div class="flex flex-col space-y-2">
+			<h2 class="font-semibold text-lg">{site.author}</h2>
+			<p>{site.tagline}</p>
+			<SocialLinks />
+			{description && <span class="my-4! text-accent" aria-hidden="true">---</span>}
+			{description && <p>{description}</p>}
+		</div>
+	</aside>
+</Base>

@@ -1,27 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import icon from "astro-icon";
-import { remarkReadingTime } from './src/utils/remark-reading-time.mjs';
+import tailwindcss from '@tailwindcss/vite';
 
-import tailwind from "@astrojs/tailwind";
-
-// https://astro.build/config
 export default defineConfig({
   site: 'https://kwertyops.github.io/',
-  integrations: [mdx(), sitemap(), tailwind(), icon()],
+  integrations: [sitemap()],
+  prefetch: true,
   markdown: {
-    remarkPlugins: [remarkReadingTime],
-    syntaxHighlight: 'shiki',
-    shikiConfig: {
-      // https://docs.astro.build/en/guides/markdown-content/#syntax-highlighting
-      themes: {
-        light: 'catppuccin-mocha',
-        dark: 'catppuccin-latte',
-      },
-    }
+    shikiConfig: { theme: 'catppuccin-mocha' },
   },
+  vite: { plugins: [tailwindcss()] },
 });
-
-

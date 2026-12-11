@@ -1,0 +1,52 @@
+---
+import { render } from 'astro:content';
+import Embed from './Embed.astro';
+import { displayTitle, formatDate, url, type Entry } from '../site';
+
+interface Props {
+	entry: Entry;
+	/**
+	 * full: title, date, source and the whole post (section pages)
+	 * row: date | title on one line (home page)
+	 * preview: title, date and description (projects)
+	 */
+	variant: 'full' | 'row' | 'preview';
+}
+
+const { entry, variant } = Astro.props;
+const title = displayTitle(entry);
+const href = url(entry);
+const { pubDate, sourceUrl } = entry.data;
+const embed = 'embed' in entry.data ? entry.data.embed : undefined;
+const { Content } = variant === 'full' ? await render(entry) : { Content: null };
+---
+
+{variant === 'row' && (
+	<li class="embedded-post flex flex-col gap-x-0 sm:flex-row sm:divide-x sm:divide-textColor p-1">
+		<time datetime={pubDate.toISOString()} class="min-w-[125px] text-gray-600 dark:text-gray-400">{formatDate(pubDate)}</time>
+		<span class="sm:pl-4"><a href={href} class="cody-link">{title}</a></span>
+	</li>
+)}
+
+{variant === 'preview' && (
+	<li>
+		<a href={href} class="post-item"><h4 class="cody-link inline font-bold">{title}</h4></a>
+		<p class="pr-2 mt-1"><time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></p>
+		{'description' in entry.data && entry.data.description && <p class="italic">{entry.data.description}</p>}
+	</li>
+)}
+
+{variant === 'full' && Content && (
+	<li class="embedded-post">
+		<a href={href} class="post-item"><h4 class="cody-link inline font-bold">{title}</h4></a>
+		<p class="pr-2 mt-1">
+			<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+			{sourceUrl && <a class="source-url" href={sourceUrl}>[{sourceUrl}]</a>}
+		</p>
+		<hr />
+		<div class="post-content post-body">
+			{embed && <Embed embed={embed} title={title} sourceUrl={sourceUrl} />}
+			<Content />
+		</div>
+	</li>
+)}

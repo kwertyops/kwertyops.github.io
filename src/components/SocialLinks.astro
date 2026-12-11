@@ -1,0 +1,16 @@
+---
+import { socialLinks } from '../site';
+---
+
+<ul class="flex flex-wrap items-center gap-x-2">
+	{socialLinks.map(({ name, href, icon }) => (
+		<li class="flex">
+			<a class="inline-block p-1 sm:hover:text-accent" href={href} target="_blank" rel="noopener noreferrer" title={name}>
+				<svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path fill="currentColor" d={icon} />
+				</svg>
+				<span class="sr-only">{name}</span>
+			</a>
+		</li>
+	))}
+</ul>

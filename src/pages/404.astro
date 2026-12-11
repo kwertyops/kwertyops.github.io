@@ -1,8 +1,8 @@
 ---
-import BaseLayout from '../layouts/Base.astro';
+import Base from '../layouts/Base.astro';
 ---
 
-<BaseLayout title="404">
+<Base title="404">
 	<section class="flex justify-center items-center h-80 border-dashed border border-accent ">
 		<div  class="flex-col gap-2 text-8xl p-4 h-min">
 			<span id="status-code"> 404</span>
@@ -10,9 +10,10 @@ import BaseLayout from '../layouts/Base.astro';
 		</div>
 		<span>Looks like you're lost! You sure you know where you're going?</span>
 	</section>
-</BaseLayout>
+</Base>
 
 <style>
+	@reference "../styles/global.css";
 	#status-code:before {
 		content: "./";
 		@apply -mr-16 text-accent-2;

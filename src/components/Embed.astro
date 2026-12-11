@@ -1,0 +1,42 @@
+---
+import type { Post } from '../site';
+
+interface Props {
+	embed: NonNullable<Post['data']['embed']>;
+	title: string;
+	sourceUrl?: string;
+}
+
+const { embed, title, sourceUrl } = Astro.props;
+---
+
+{embed.type === 'youtube' && (
+	<iframe
+		class="youtube-video"
+		src={`https://www.youtube.com/embed/${embed.id}`}
+		title={title}
+		loading="lazy"
+		allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+		allowfullscreen
+	></iframe>
+)}
+
+{embed.type === 'bandcamp' && (
+	<iframe
+		class="bandcamp-player"
+		style={`height: ${embed.height}px`}
+		src={`https://bandcamp.com/EmbeddedPlayer/album=${embed.id}/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=true/artwork=small/transparent=true/`}
+		title={title}
+		loading="lazy"
+		seamless
+	><a href={sourceUrl}>{title}</a></iframe>
+)}
+
+{embed.type === 'bluesky' && (
+	<div class="bluesky-embed-wrap">
+		<blockquote class="bluesky-embed" data-bluesky-uri={embed.uri} data-bluesky-cid={embed.cid}>
+			<a href={sourceUrl}>{title}</a>
+		</blockquote>
+		<script is:inline async src="https://embed.bsky.app/static/embed.js" charset="utf-8"></script>
+	</div>
+)}

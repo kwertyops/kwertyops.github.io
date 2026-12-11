@@ -1,47 +1,19 @@
 ---
-type PaginationLink = {
-	url: string;
-	text?: string;
-	srLabel?: string;
-};
+import type { Page } from 'astro';
 
 interface Props {
-	prevUrl?: PaginationLink;
-	nextUrl?: PaginationLink;
-	firstUrl?: PaginationLink;
-	lastUrl?: PaginationLink;
+	page: Page<unknown>;
+	base: string;
 }
 
-const { prevUrl, nextUrl, firstUrl, lastUrl } = Astro.props;
+const { page, base } = Astro.props;
 ---
 
-{
-	(prevUrl || nextUrl) && (
-		<nav class="mt-4 flex items-center gap-x-4">
-			{firstUrl && (
-				<a class="sm:hover:text-accent" href={firstUrl.url} data-astro-prefetch>
-					{firstUrl.srLabel && <span class="sr-only">{firstUrl.srLabel}</span>}
-					{firstUrl.text ? firstUrl.text : "Previous"}
-				</a>
-			)}
-			{prevUrl && (
-				<a class="me-auto sm:hover:text-accent" href={prevUrl.url} data-astro-prefetch>
-					{prevUrl.srLabel && <span class="sr-only">{prevUrl.srLabel}</span>}
-					{prevUrl.text ? prevUrl.text : "Previous"}
-				</a>
-			)}
-			{nextUrl && (
-				<a class="ms-auto sm:hover:text-accent" href={nextUrl.url} data-astro-prefetch>
-					{nextUrl.srLabel && <span class="sr-only">{nextUrl.srLabel}</span>}
-					{nextUrl.text ? nextUrl.text : "Next"}
-				</a>
-			)}
-			{lastUrl && (
-				<a class="sm:hover:text-accent" href={lastUrl.url} data-astro-prefetch>
-					{lastUrl.srLabel && <span class="sr-only">{lastUrl.srLabel}</span>}
-					{lastUrl.text ? lastUrl.text : "Next"}
-				</a>
-			)}
-		</nav>
-	)
-}
+{(page.url.prev || page.url.next) && (
+	<nav class="mt-4 flex items-center gap-x-4">
+		{page.url.prev && <a class="sm:hover:text-accent" href={base}>↞</a>}
+		{page.url.prev && <a class="me-auto sm:hover:text-accent" href={page.url.prev}>← Previous Posts</a>}
+		{page.url.next && <a class="ms-auto sm:hover:text-accent" href={page.url.next}>Next Posts →</a>}
+		{page.url.next && <a class="sm:hover:text-accent" href={`${base}/${page.lastPage}`}>↠</a>}
+	</nav>
+)}

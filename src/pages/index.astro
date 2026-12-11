@@ -1,53 +1,25 @@
 ---
-import BaseLayout from '../layouts/Base.astro';
-import EmbeddedBlogPost from "@/components/blog/EmbeddedPostB";
-import EmbeddedMusicPost from "@/components/music/EmbeddedPostB";
-import EmbeddedClippingPost from "@/components/clipping/EmbeddedPostB";
-import SocialMediaLinks from "@/components/SocialMediaLinks";
-import { getAllPosts, getAllMusic, getAllClippings, sortMDByDate, sortMDByPinned } from "@/utils";
+import Base from '../layouts/Base.astro';
+import PostItem from '../components/PostItem.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { sections, getEntries, type Section } from '../site';
 
-const MAX_POSTS = 5;
-const allBlogPosts = await getAllPosts();
-const allMusic = await getAllMusic();
-const allClippings = await getAllClippings();
-
-const allBlogPostsByDate = sortMDByDate(allBlogPosts).slice(0, MAX_POSTS);
-const allMusicByDate = sortMDByDate(allMusic).slice(0, MAX_POSTS);
-const allClippingsByDate = sortMDByDate(allClippings).slice(0, MAX_POSTS);
-
-const allBlogPostsByPinned = sortMDByPinned(allBlogPostsByDate);
-const allMusicByPinned = sortMDByPinned(allMusicByDate);
-const allClippingsByPinned = sortMDByPinned(allClippingsByDate);
-
+const onHome: Section[] = ['music', 'clipping', 'blog'];
+const latest = await Promise.all(onHome.map(async (s) => ({ section: s, entries: (await getEntries(s)).slice(0, 5) })));
 ---
 
-<BaseLayout title="Home">
-	<section>
-		<h2 class="title"><a href="/music">Music</a></h2>
-		<ul class="space-y-4 sm:space-y-2">
-			{allMusicByPinned.map(p => <EmbeddedMusicPost post={p}/>)}
-		</ul>
-	</section>
-
-	<section class="mt-4 sm:mt-8">
-		<h2 class="title"><a href="/clipping">Clippings</a></h2>
-		<ul class="space-y-4 sm:space-y-2">
-			{allClippingsByPinned.map(p => <EmbeddedClippingPost post={p}/>)}
-		</ul>
-	</section>
-
-	<section class="mt-4 sm:mt-8">
-		<h2 class="title"><a href="/blog">Feed</a></h2>
-		<ul class="space-y-4 sm:space-y-2">
-			{allBlogPostsByPinned.map(p => <EmbeddedBlogPost post={p}/>)}
-		</ul>
-	</section>
+<Base title="Home">
+	{latest.map(({ section, entries }, i) => (
+		<section class={i > 0 ? 'mt-4 sm:mt-8' : ''}>
+			<h2 class="title"><a href={`/${section}`}>{sections[section].title}</a></h2>
+			<ul class="space-y-4 sm:space-y-2">
+				{entries.map((entry) => <PostItem entry={entry} variant="row" />)}
+			</ul>
+		</section>
+	))}
 
 	<section class="mt-8 sm:mt-16">
-		<div>
-			<span>You can find me on: </span>
-			<SocialMediaLinks/>
-		</div>
+		<span>You can find me on: </span>
+		<SocialLinks />
 	</section>
-
-</BaseLayout>
+</Base>
